@@ -1,0 +1,38 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "cpp",
+      "camelcase": "CPP",
+      "scope": "source.cpp",
+      "path": ".",
+      "file-types": ["cc", "cpp", "cxx", "hpp", "hxx", "h"],
+      "highlights": ["queries/c/highlights.scm", "queries/highlights.scm"],
+      "injections": "queries/injections.scm",
+      "tags": "queries/tags.scm",
+      "injection-regex": "^(cc|cpp)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "C++ grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Max Brunsfeld",
+        "email": "maxbrunsfeld@gmail.com"
+      },
+      {
+        "name": "Amaan Qureshi",
+        "email": "amaanq12@gmail.com"
+      },
+      {
+        "name": "John Drouhard",
+        "email": "john@drouhard.dev"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-cpp"
+    }
+  }
+}

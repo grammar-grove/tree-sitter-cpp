@@ -1,0 +1,365 @@
+================================================================================
+Specifiers and attributes
+================================================================================
+
+[[nodiscard]] constexpr int square(int x) noexcept { return x * x; }
+consteval auto answer() -> int { return 42; }
+constinit thread_local int depth = 0;
+static_assert(sizeof(void *) == 8, "64-bit only");
+static_assert(true);
+alignas(64) char line[64];
+extern "C" int main(int argc, char **argv);
+extern "C" {
+void hook(void);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (attribute_declaration
+      (attribute
+        (identifier)))
+    (type_qualifier)
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier)))
+      (noexcept))
+    (compound_statement
+      (return_statement
+        (binary_expression
+          (identifier)
+          (identifier)))))
+  (function_definition
+    (type_qualifier)
+    (placeholder_type_specifier
+      (auto))
+    (function_declarator
+      (identifier)
+      (parameter_list)
+      (trailing_return_type
+        (type_descriptor
+          (primitive_type))))
+    (compound_statement
+      (return_statement
+        (number_literal))))
+  (declaration
+    (type_qualifier)
+    (storage_class_specifier)
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal)))
+  (static_assert_declaration
+    (binary_expression
+      (sizeof_expression
+        (type_descriptor
+          (primitive_type)
+          (abstract_pointer_declarator)))
+      (number_literal))
+    (string_literal
+      (string_content)))
+  (static_assert_declaration
+    (true))
+  (declaration
+    (type_qualifier
+      (alignas_qualifier
+        (number_literal)))
+    (primitive_type)
+    (array_declarator
+      (identifier)
+      (number_literal)))
+  (linkage_specification
+    (string_literal
+      (string_content))
+    (declaration
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (primitive_type)
+            (identifier))
+          (parameter_declaration
+            (primitive_type)
+            (pointer_declarator
+              (pointer_declarator
+                (identifier))))))))
+  (linkage_specification
+    (string_literal
+      (string_content))
+    (declaration_list
+      (declaration
+        (primitive_type)
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type))))))))
+
+================================================================================
+Enumerations
+================================================================================
+
+enum class Color : std::uint8_t { Red = 1, Green, Blue };
+enum Legacy { kA, kB = kA + 4 };
+using enum Color;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (type_identifier)
+    (qualified_identifier
+      (namespace_identifier)
+      (type_identifier))
+    (enumerator_list
+      (enumerator
+        (identifier)
+        (number_literal))
+      (enumerator
+        (identifier))
+      (enumerator
+        (identifier))))
+  (enum_specifier
+    (type_identifier)
+    (enumerator_list
+      (enumerator
+        (identifier))
+      (enumerator
+        (identifier)
+        (binary_expression
+          (identifier)
+          (number_literal)))))
+  (using_declaration
+    (identifier)))
+
+================================================================================
+Function pointers and references
+================================================================================
+
+void (*handler)(int) = nullptr;
+int (&table())[4];
+auto apply(int (*fn)(int, int), int &&x, const int &y) -> decltype(fn(x, y));
+int Widget::*member = &Widget::size;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (function_declarator
+        (parenthesized_declarator
+          (pointer_declarator
+            (identifier)))
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))
+      (null)))
+  (expression_statement
+    (subscript_expression
+      (call_expression
+        (primitive_type)
+        (argument_list
+          (pointer_expression
+            (call_expression
+              (identifier)
+              (argument_list)))))
+      (subscript_argument_list
+        (number_literal))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (function_declarator
+            (parenthesized_declarator
+              (pointer_declarator
+                (identifier)))
+            (parameter_list
+              (parameter_declaration
+                (primitive_type))
+              (parameter_declaration
+                (primitive_type)))))
+        (parameter_declaration
+          (primitive_type)
+          (reference_declarator
+            (identifier)))
+        (parameter_declaration
+          (type_qualifier)
+          (primitive_type)
+          (reference_declarator
+            (identifier))))
+      (trailing_return_type
+        (type_descriptor
+          (decltype
+            (call_expression
+              (identifier)
+              (argument_list
+                (identifier)
+                (identifier))))))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (qualified_identifier
+        (namespace_identifier)
+        (pointer_type_declarator
+          (type_identifier)))
+      (pointer_expression
+        (qualified_identifier
+          (namespace_identifier)
+          (identifier))))))
+
+================================================================================
+Structured bindings and auto
+================================================================================
+
+auto [first, second] = split(line);
+const auto &[k, v] = *it;
+decltype(auto) ref = (value);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (structured_binding_declarator
+        (identifier)
+        (identifier))
+      (call_expression
+        (identifier)
+        (argument_list
+          (identifier)))))
+  (declaration
+    (type_qualifier)
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (reference_declarator
+        (structured_binding_declarator
+          (identifier)
+          (identifier)))
+      (pointer_expression
+        (identifier))))
+  (declaration
+    (placeholder_type_specifier
+      (decltype
+        (auto)))
+    (init_declarator
+      (identifier)
+      (parenthesized_expression
+        (identifier)))))
+
+================================================================================
+Modules
+================================================================================
+
+export module store.core;
+import std;
+export import :detail;
+export namespace store {
+int count();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (module_declaration
+    (module_name
+      (identifier)
+      (identifier)))
+  (import_declaration
+    (module_name
+      (identifier)))
+  (export_declaration
+    (import_declaration
+      (module_partition
+        (module_name
+          (identifier)))))
+  (export_declaration
+    (namespace_definition
+      (namespace_identifier)
+      (declaration_list
+        (declaration
+          (primitive_type)
+          (function_declarator
+            (identifier)
+            (parameter_list)))))))
+
+================================================================================
+Macros and preprocessor
+================================================================================
+
+#include <vector>
+#include "local.hpp"
+#define LOG(level, ...) write(level, __VA_ARGS__)
+#ifndef GUARD_HPP
+#define GUARD_HPP
+#if defined(__cplusplus) && __cplusplus >= 201703L
+namespace g {}
+#elif defined(OLD)
+#else
+#error "too old"
+#endif
+#endif
+class API_EXPORT Service {
+#ifdef TRACE
+  int traces_;
+#endif
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_include
+    (system_lib_string))
+  (preproc_include
+    (string_literal
+      (string_content)))
+  (preproc_function_def
+    (identifier)
+    (preproc_params
+      (identifier))
+    (preproc_arg))
+  (preproc_ifdef
+    (identifier)
+    (preproc_def
+      (identifier))
+    (preproc_if
+      (binary_expression
+        (preproc_defined
+          (identifier))
+        (binary_expression
+          (identifier)
+          (number_literal)))
+      (namespace_definition
+        (namespace_identifier)
+        (declaration_list))
+      (preproc_elif
+        (preproc_defined
+          (identifier))
+        (preproc_else
+          (preproc_call
+            (preproc_directive)
+            (preproc_arg))))))
+  (function_definition
+    (class_specifier
+      (type_identifier))
+    (identifier)
+    (compound_statement
+      (preproc_ifdef
+        (identifier)
+        (declaration
+          (primitive_type)
+          (identifier)))))
+  (expression_statement))

@@ -1,0 +1,471 @@
+================================================================================
+Lambdas
+================================================================================
+
+auto add = [](int a, int b) { return a + b; };
+auto scale = [factor, &total](auto x) mutable noexcept -> double { return x * factor; };
+auto gen = []<typename T>(T t) { return t; };
+auto take = [buf = std::move(buffer), this] { use(buf); };
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier)
+        (lambda_declarator
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier))
+            (parameter_declaration
+              (primitive_type)
+              (identifier))))
+        (compound_statement
+          (return_statement
+            (binary_expression
+              (identifier)
+              (identifier)))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier
+          (identifier)
+          (identifier))
+        (lambda_declarator
+          (parameter_list
+            (parameter_declaration
+              (placeholder_type_specifier
+                (auto))
+              (identifier)))
+          (lambda_specifier)
+          (noexcept)
+          (trailing_return_type
+            (type_descriptor
+              (primitive_type))))
+        (compound_statement
+          (return_statement
+            (binary_expression
+              (identifier)
+              (identifier)))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier)
+        (template_parameter_list
+          (type_parameter_declaration
+            (type_identifier)))
+        (lambda_declarator
+          (parameter_list
+            (parameter_declaration
+              (type_identifier)
+              (identifier))))
+        (compound_statement
+          (return_statement
+            (identifier))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier
+          (lambda_capture_initializer
+            (identifier)
+            (call_expression
+              (qualified_identifier
+                (namespace_identifier)
+                (identifier))
+              (argument_list
+                (identifier))))
+          (this))
+        (compound_statement
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list
+                (identifier)))))))))
+
+================================================================================
+Allocation and casts
+================================================================================
+
+void make() {
+  auto *p = new Node{1, nullptr};
+  auto *arr = new int[16]();
+  ::new (slot) T(std::forward<A>(a));
+  delete p;
+  delete[] arr;
+  auto n = static_cast<std::size_t>(size);
+  auto *d = dynamic_cast<Derived *>(base);
+  auto u = reinterpret_cast<std::uintptr_t>(p);
+  auto v = (unsigned char)c;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (declaration
+        (placeholder_type_specifier
+          (auto))
+        (init_declarator
+          (pointer_declarator
+            (identifier))
+          (new_expression
+            (type_identifier)
+            (initializer_list
+              (number_literal)
+              (null)))))
+      (declaration
+        (placeholder_type_specifier
+          (auto))
+        (init_declarator
+          (pointer_declarator
+            (identifier))
+          (new_expression
+            (primitive_type)
+            (new_declarator
+              (number_literal))
+            (argument_list))))
+      (expression_statement
+        (new_expression
+          (argument_list
+            (identifier))
+          (type_identifier)
+          (argument_list
+            (call_expression
+              (qualified_identifier
+                (namespace_identifier)
+                (template_function
+                  (identifier)
+                  (template_argument_list
+                    (type_descriptor
+                      (type_identifier)))))
+              (argument_list
+                (identifier))))))
+      (expression_statement
+        (delete_expression
+          (identifier)))
+      (expression_statement
+        (delete_expression
+          (identifier)))
+      (declaration
+        (placeholder_type_specifier
+          (auto))
+        (init_declarator
+          (identifier)
+          (call_expression
+            (template_function
+              (identifier)
+              (template_argument_list
+                (type_descriptor
+                  (qualified_identifier
+                    (namespace_identifier)
+                    (type_identifier)))))
+            (argument_list
+              (identifier)))))
+      (declaration
+        (placeholder_type_specifier
+          (auto))
+        (init_declarator
+          (pointer_declarator
+            (identifier))
+          (call_expression
+            (template_function
+              (identifier)
+              (template_argument_list
+                (type_descriptor
+                  (type_identifier)
+                  (abstract_pointer_declarator))))
+            (argument_list
+              (identifier)))))
+      (declaration
+        (placeholder_type_specifier
+          (auto))
+        (init_declarator
+          (identifier)
+          (call_expression
+            (template_function
+              (identifier)
+              (template_argument_list
+                (type_descriptor
+                  (qualified_identifier
+                    (namespace_identifier)
+                    (type_identifier)))))
+            (argument_list
+              (identifier)))))
+      (declaration
+        (placeholder_type_specifier
+          (auto))
+        (init_declarator
+          (identifier)
+          (cast_expression
+            (type_descriptor
+              (sized_type_specifier
+                (primitive_type)))
+            (identifier)))))))
+
+================================================================================
+Literals
+================================================================================
+
+auto big = 1'000'000ULL;
+auto mask = 0b1010'0101;
+auto wide = L"wide";
+auto u8 = u8"text";
+auto ch = U'x';
+auto raw = R"json({"a": ")"})json";
+auto joined = "a" "b" R"(c)";
+auto ms = 250ms;
+auto ptr = nullptr;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (number_literal)))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (number_literal)))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (string_literal
+        (string_content))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (string_literal
+        (string_content))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (char_literal
+        (character))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (raw_string_literal
+        (raw_string_delimiter)
+        (raw_string_content)
+        (raw_string_delimiter))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (concatenated_string
+        (string_literal
+          (string_content))
+        (string_literal
+          (string_content))
+        (raw_string_literal
+          (raw_string_content)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (user_defined_literal
+        (number_literal)
+        (literal_suffix))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (null))))
+
+================================================================================
+Qualified calls and templates
+================================================================================
+
+int total = std::accumulate(v.begin(), v.end(), 0);
+auto made = std::make_unique<std::vector<int>>(10, -1);
+auto r = obj.template get<int>() + ns::Type<T>::value;
+auto t = x < y ? -x : sizeof...(Ts);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (call_expression
+        (qualified_identifier
+          (namespace_identifier)
+          (identifier))
+        (argument_list
+          (call_expression
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (argument_list))
+          (call_expression
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (argument_list))
+          (number_literal)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (call_expression
+        (qualified_identifier
+          (namespace_identifier)
+          (template_function
+            (identifier)
+            (template_argument_list
+              (type_descriptor
+                (qualified_identifier
+                  (namespace_identifier)
+                  (template_type
+                    (type_identifier)
+                    (template_argument_list
+                      (type_descriptor
+                        (primitive_type)))))))))
+        (argument_list
+          (number_literal)
+          (number_literal)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (binary_expression
+        (call_expression
+          (field_expression
+            (identifier)
+            (dependent_name
+              (template_method
+                (field_identifier)
+                (template_argument_list
+                  (type_descriptor
+                    (primitive_type))))))
+          (argument_list))
+        (qualified_identifier
+          (namespace_identifier)
+          (qualified_identifier
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (type_identifier))))
+            (identifier))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (conditional_expression
+        (binary_expression
+          (identifier)
+          (identifier))
+        (unary_expression
+          (identifier))
+        (sizeof_expression
+          (identifier))))))
+
+================================================================================
+Brace construction
+================================================================================
+
+Point origin{0, 0};
+auto p = Point{.x = 1, .y = 2};
+int table[] = {[0] = 1, [1] = 2};
+call(std::pair<int, int>{1, 2}, {3, 4});
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (type_identifier)
+    (init_declarator
+      (identifier)
+      (initializer_list
+        (number_literal)
+        (number_literal))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (compound_literal_expression
+        (type_identifier)
+        (initializer_list
+          (initializer_pair
+            (field_designator
+              (field_identifier))
+            (number_literal))
+          (initializer_pair
+            (field_designator
+              (field_identifier))
+            (number_literal))))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (array_declarator
+        (identifier))
+      (initializer_list
+        (initializer_pair
+          (subscript_designator
+            (number_literal))
+          (number_literal))
+        (initializer_pair
+          (subscript_designator
+            (number_literal))
+          (number_literal)))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (argument_list
+        (compound_literal_expression
+          (qualified_identifier
+            (namespace_identifier)
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (primitive_type))
+                (type_descriptor
+                  (primitive_type)))))
+          (initializer_list
+            (number_literal)
+            (number_literal)))
+        (initializer_list
+          (number_literal)
+          (number_literal))))))

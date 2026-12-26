@@ -1,0 +1,355 @@
+================================================================================
+Class and function templates
+================================================================================
+
+template <typename T, std::size_t N = 8>
+class Ring {
+  std::array<T, N> slots_;
+};
+
+template <class... Args>
+void log_all(Args &&...args) {
+  (sink << ... << std::forward<Args>(args));
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier))
+      (optional_parameter_declaration
+        (qualified_identifier
+          (namespace_identifier)
+          (type_identifier))
+        (identifier)
+        (number_literal)))
+    (class_specifier
+      (type_identifier)
+      (field_declaration_list
+        (field_declaration
+          (qualified_identifier
+            (namespace_identifier)
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (type_identifier))
+                (type_descriptor
+                  (type_identifier)))))
+          (field_identifier)))))
+  (template_declaration
+    (template_parameter_list
+      (variadic_type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (variadic_parameter_declaration
+            (type_identifier)
+            (reference_declarator
+              (variadic_declarator
+                (identifier))))))
+      (compound_statement
+        (expression_statement
+          (fold_expression
+            (identifier)
+            (call_expression
+              (qualified_identifier
+                (namespace_identifier)
+                (template_function
+                  (identifier)
+                  (template_argument_list
+                    (type_descriptor
+                      (type_identifier)))))
+              (argument_list
+                (identifier)))))))))
+
+================================================================================
+Specializations and instantiation
+================================================================================
+
+template <>
+struct Hash<Point> {
+  std::size_t operator()(const Point &p) const noexcept;
+};
+
+template <typename T>
+struct Hash<T *> {};
+
+template void draw<int>(int);
+extern template int clamp<int>(int, int, int);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    (template_parameter_list)
+    (struct_specifier
+      (template_type
+        (type_identifier)
+        (template_argument_list
+          (type_descriptor
+            (type_identifier))))
+      (field_declaration_list
+        (field_declaration
+          (qualified_identifier
+            (namespace_identifier)
+            (type_identifier))
+          (function_declarator
+            (operator_name)
+            (parameter_list
+              (parameter_declaration
+                (type_qualifier)
+                (type_identifier)
+                (reference_declarator
+                  (identifier))))
+            (type_qualifier)
+            (noexcept))))))
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (struct_specifier
+      (template_type
+        (type_identifier)
+        (template_argument_list
+          (type_descriptor
+            (type_identifier)
+            (abstract_pointer_declarator))))
+      (field_declaration_list)))
+  (template_instantiation
+    (primitive_type)
+    (function_declarator
+      (template_function
+        (identifier)
+        (template_argument_list
+          (type_descriptor
+            (primitive_type))))
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)))))
+  (template_instantiation
+    (primitive_type)
+    (function_declarator
+      (template_function
+        (identifier)
+        (template_argument_list
+          (type_descriptor
+            (primitive_type))))
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))
+        (parameter_declaration
+          (primitive_type))
+        (parameter_declaration
+          (primitive_type))))))
+
+================================================================================
+Concepts and requires clauses
+================================================================================
+
+template <typename T>
+concept Printable = requires(T value, std::ostream &out) {
+  out << value;
+  { value.size() } -> std::convertible_to<std::size_t>;
+  typename T::value_type;
+};
+
+template <Printable T>
+void show(const T &value);
+
+template <typename T>
+  requires Printable<T> && (sizeof(T) > 4)
+void show_large(T value) {}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (concept_definition
+      (identifier)
+      (requires_expression
+        (parameter_list
+          (parameter_declaration
+            (type_identifier)
+            (identifier))
+          (parameter_declaration
+            (qualified_identifier
+              (namespace_identifier)
+              (type_identifier))
+            (reference_declarator
+              (identifier))))
+        (requirement_seq
+          (simple_requirement
+            (binary_expression
+              (identifier)
+              (identifier)))
+          (compound_requirement
+            (call_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (argument_list))
+            (trailing_return_type
+              (type_descriptor
+                (qualified_identifier
+                  (namespace_identifier)
+                  (template_type
+                    (type_identifier)
+                    (template_argument_list
+                      (type_descriptor
+                        (qualified_identifier
+                          (namespace_identifier)
+                          (type_identifier)))))))))
+          (type_requirement
+            (qualified_identifier
+              (namespace_identifier)
+              (type_identifier)))
+          (simple_requirement)))))
+  (template_declaration
+    (template_parameter_list
+      (parameter_declaration
+        (type_identifier)
+        (identifier)))
+    (declaration
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (type_qualifier)
+            (type_identifier)
+            (reference_declarator
+              (identifier)))))))
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (requires_clause
+      (constraint_conjunction
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (type_descriptor
+              (type_identifier))))
+        (binary_expression
+          (sizeof_expression
+            (parenthesized_expression
+              (identifier)))
+          (number_literal))))
+    (function_definition
+      (primitive_type)
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (type_identifier)
+            (identifier))))
+      (compound_statement))))
+
+================================================================================
+Dependent names
+================================================================================
+
+template <typename C>
+typename C::value_type first(const C &c) {
+  typename C::const_iterator it = c.begin();
+  return c.template get<0>();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (function_definition
+      (dependent_type
+        (qualified_identifier
+          (namespace_identifier)
+          (type_identifier)))
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (type_qualifier)
+            (type_identifier)
+            (reference_declarator
+              (identifier)))))
+      (compound_statement
+        (declaration
+          (dependent_type
+            (qualified_identifier
+              (namespace_identifier)
+              (type_identifier)))
+          (init_declarator
+            (identifier)
+            (call_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (argument_list))))
+        (return_statement
+          (call_expression
+            (field_expression
+              (identifier)
+              (dependent_name
+                (template_method
+                  (field_identifier)
+                  (template_argument_list
+                    (number_literal)))))
+            (argument_list)))))))
+
+================================================================================
+Variable templates and deduction guides
+================================================================================
+
+template <typename T>
+inline constexpr bool is_small_v = sizeof(T) <= 8;
+
+template <typename T>
+Box(T) -> Box<T>;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (declaration
+      (storage_class_specifier)
+      (type_qualifier)
+      (primitive_type)
+      (init_declarator
+        (identifier)
+        (binary_expression
+          (sizeof_expression
+            (parenthesized_expression
+              (identifier)))
+          (number_literal)))))
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (declaration
+      (function_declarator
+        (identifier)
+        (parameter_list
+          (parameter_declaration
+            (type_identifier)))
+        (trailing_return_type
+          (type_descriptor
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (type_identifier))))))))))

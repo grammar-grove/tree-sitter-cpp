@@ -1,0 +1,35 @@
+================================================================================
+Declspec and calling conventions
+================================================================================
+
+class __declspec(dllexport) Engine {};
+void __stdcall callback(void *__restrict data);
+__int64 ticks = __rdtsc();
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (class_specifier
+    (ms_declspec_modifier
+      (identifier))
+    (type_identifier)
+    (field_declaration_list))
+  (declaration
+    (primitive_type)
+    (ms_call_modifier)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (pointer_declarator
+            (ms_pointer_modifier
+              (ms_restrict_modifier))
+            (identifier))))))
+  (declaration
+    (type_identifier)
+    (init_declarator
+      (identifier)
+      (call_expression
+        (identifier)
+        (argument_list)))))

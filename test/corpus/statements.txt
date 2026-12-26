@@ -1,0 +1,322 @@
+================================================================================
+Control flow with declarations
+================================================================================
+
+void run(const Map &map) {
+  if (auto it = map.find(1); it != map.end()) {
+    use(it->second);
+  } else if constexpr (kDebug) {
+    trace();
+  }
+  switch (int code = status(); code) {
+    case 0:
+      break;
+    default:
+      return;
+  }
+  while (auto *node = next()) node->visit();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          (type_identifier)
+          (reference_declarator
+            (identifier)))))
+    (compound_statement
+      (if_statement
+        (condition_clause
+          (init_statement
+            (declaration
+              (placeholder_type_specifier
+                (auto))
+              (init_declarator
+                (identifier)
+                (call_expression
+                  (field_expression
+                    (identifier)
+                    (field_identifier))
+                  (argument_list
+                    (number_literal))))))
+          (binary_expression
+            (identifier)
+            (call_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (argument_list))))
+        (compound_statement
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list
+                (field_expression
+                  (identifier)
+                  (field_identifier))))))
+        (else_clause
+          (if_statement
+            (condition_clause
+              (identifier))
+            (compound_statement
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (argument_list)))))))
+      (switch_statement
+        (condition_clause
+          (init_statement
+            (declaration
+              (primitive_type)
+              (init_declarator
+                (identifier)
+                (call_expression
+                  (identifier)
+                  (argument_list)))))
+          (identifier))
+        (compound_statement
+          (case_statement
+            (number_literal)
+            (break_statement))
+          (case_statement
+            (return_statement))))
+      (while_statement
+        (condition_clause
+          (declaration
+            (placeholder_type_specifier
+              (auto))
+            (pointer_declarator
+              (identifier))
+            (call_expression
+              (identifier)
+              (argument_list))))
+        (expression_statement
+          (call_expression
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (argument_list)))))))
+
+================================================================================
+Range based for loops
+================================================================================
+
+void sum(const std::vector<Pair> &items) {
+  for (const auto &[key, value] : items) total += value;
+  for (int x : {1, 2, 3}) print(x);
+  for (auto i = 0u; i < items.size(); ++i) {}
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_qualifier)
+          (qualified_identifier
+            (namespace_identifier)
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (type_identifier)))))
+          (reference_declarator
+            (identifier)))))
+    (compound_statement
+      (for_range_loop
+        (type_qualifier)
+        (placeholder_type_specifier
+          (auto))
+        (reference_declarator
+          (structured_binding_declarator
+            (identifier)
+            (identifier)))
+        (identifier)
+        (expression_statement
+          (assignment_expression
+            (identifier)
+            (identifier))))
+      (for_range_loop
+        (primitive_type)
+        (identifier)
+        (initializer_list
+          (number_literal)
+          (number_literal)
+          (number_literal))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)))))
+      (for_statement
+        (declaration
+          (placeholder_type_specifier
+            (auto))
+          (init_declarator
+            (identifier)
+            (number_literal)))
+        (binary_expression
+          (identifier)
+          (call_expression
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (argument_list)))
+        (update_expression
+          (identifier))
+        (compound_statement)))))
+
+================================================================================
+Exceptions
+================================================================================
+
+void load() try {
+  open();
+} catch (const std::exception &e) {
+  report(e.what());
+  throw;
+} catch (...) {
+  throw std::runtime_error("load failed");
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (try_statement
+      (compound_statement
+        (expression_statement
+          (call_expression
+            (identifier)
+            (argument_list))))
+      (catch_clause
+        (parameter_list
+          (parameter_declaration
+            (type_qualifier)
+            (qualified_identifier
+              (namespace_identifier)
+              (type_identifier))
+            (reference_declarator
+              (identifier))))
+        (compound_statement
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list
+                (call_expression
+                  (field_expression
+                    (identifier)
+                    (field_identifier))
+                  (argument_list)))))
+          (throw_statement)))
+      (catch_clause
+        (parameter_list)
+        (compound_statement
+          (throw_statement
+            (call_expression
+              (qualified_identifier
+                (namespace_identifier)
+                (identifier))
+              (argument_list
+                (string_literal
+                  (string_content))))))))))
+
+================================================================================
+Coroutines
+================================================================================
+
+Task<int> fetch() {
+  auto reply = co_await request();
+  co_yield reply.size();
+  co_return 0;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (template_type
+      (type_identifier)
+      (template_argument_list
+        (type_descriptor
+          (primitive_type))))
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (declaration
+        (placeholder_type_specifier
+          (auto))
+        (init_declarator
+          (identifier)
+          (co_await_expression
+            (call_expression
+              (identifier)
+              (argument_list)))))
+      (co_yield_statement
+        (call_expression
+          (field_expression
+            (identifier)
+            (field_identifier))
+          (argument_list)))
+      (co_return_statement
+        (number_literal)))))
+
+================================================================================
+Comma expressions in blocks
+================================================================================
+
+void tick() {
+  { a(), b(); }
+  for (i = 0, j = 1; i < n; ++i, --j) {}
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (compound_statement
+        (expression_statement
+          (comma_expression
+            (call_expression
+              (identifier)
+              (argument_list))
+            (call_expression
+              (identifier)
+              (argument_list)))))
+      (for_statement
+        (comma_expression
+          (assignment_expression
+            (identifier)
+            (number_literal))
+          (assignment_expression
+            (identifier)
+            (number_literal)))
+        (binary_expression
+          (identifier)
+          (identifier))
+        (comma_expression
+          (update_expression
+            (identifier))
+          (update_expression
+            (identifier)))
+        (compound_statement)))))
