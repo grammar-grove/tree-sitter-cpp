@@ -444,3 +444,56 @@ int WINAPI entry(HINSTANCE instance);
         (parameter_declaration
           (type_identifier)
           (identifier))))))
+
+================================================================================
+Anonymous pointer to member types
+================================================================================
+
+using Member = Traits<int Widget::*>;
+static_assert(std::is_same_v<decltype(p), int Widget::*>);
+template <class T, class U> struct Split<T U::*> {};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (alias_declaration
+    (type_identifier)
+    (type_descriptor
+      (template_type
+        (type_identifier)
+        (template_argument_list
+          (type_descriptor
+            (primitive_type)
+            (qualified_identifier
+              (namespace_identifier)
+              (abstract_pointer_declarator)))))))
+  (static_assert_declaration
+    (qualified_identifier
+      (namespace_identifier)
+      (template_function
+        (identifier)
+        (template_argument_list
+          (type_descriptor
+            (decltype
+              (identifier)))
+          (type_descriptor
+            (primitive_type)
+            (qualified_identifier
+              (namespace_identifier)
+              (abstract_pointer_declarator)))))))
+  (template_declaration
+    (template_parameter_list
+      (type_parameter_declaration
+        (type_identifier))
+      (type_parameter_declaration
+        (type_identifier)))
+    (struct_specifier
+      (template_type
+        (type_identifier)
+        (template_argument_list
+          (type_descriptor
+            (type_identifier)
+            (qualified_identifier
+              (namespace_identifier)
+              (abstract_pointer_declarator)))))
+      (field_declaration_list))))

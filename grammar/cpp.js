@@ -106,6 +106,8 @@ export default grammar(C, {
     [$.type_qualifier, $.extension_expression],
 
     // C++
+    [$._macro_modifier, $._type_declarator, $.type_specifier],
+    [$._macro_modifier, $.template_type],
     [$.comma_expression, $.initializer_pair],
     [$.comma_expression, $.initializer_list],
     [$._block_item, $.initializer_list],
@@ -129,6 +131,8 @@ export default grammar(C, {
     [$.template_function, $.template_type, $.expression],
     [$.template_function, $.template_type, $.qualified_identifier],
     [$.template_function, $.template_type, $.qualified_identifier, $.qualified_type_identifier],
+    [$._type_declarator, $.sized_type_specifier],
+    [$._type_declarator, $.type_specifier],
     [$.template_type, $.qualified_type_identifier],
     [$.qualified_type_identifier, $.qualified_identifier],
     [$.expression, $._declarator],
@@ -783,7 +787,8 @@ export default grammar(C, {
 
     _type_declarator: ($, original) => choice(original, alias($.reference_type_declarator, $.reference_declarator)),
 
-    _abstract_declarator: ($, original) => choice(original, $.abstract_reference_declarator),
+    _abstract_declarator: ($, original) =>
+      choice(original, $.abstract_reference_declarator, alias($.abstract_qualified_identifier, $.qualified_identifier)),
 
     reference_declarator: ($) => prec.dynamic(1, prec.right(seq(choice("&", "&&"), $._declarator))),
     // pointer to member: `int Widget::* p`, `int (Widget::*fn)() const`
@@ -1461,6 +1466,15 @@ export default grammar(C, {
             $.destructor_name,
             $.pointer_type_declarator,
           ),
+        ),
+      ),
+
+    abstract_qualified_identifier: ($) =>
+      seq(
+        $._scope_resolution,
+        field(
+          "name",
+          choice(alias($.abstract_qualified_identifier, $.qualified_identifier), $.abstract_pointer_declarator),
         ),
       ),
 
