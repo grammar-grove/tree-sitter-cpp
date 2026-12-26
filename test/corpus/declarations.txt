@@ -363,3 +363,84 @@ class API_EXPORT Service {
           (primitive_type)
           (identifier)))))
   (expression_statement))
+
+================================================================================
+Braced default arguments and bit-field initializers
+================================================================================
+
+void open(Options options = {}, int &= {});
+struct Header {
+  unsigned version : 4 = 2;
+};
+auto all = std::array{Row{values}...};
+auto nested = Grid{{cells}...};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (optional_parameter_declaration
+          (type_identifier)
+          (identifier)
+          (initializer_list))
+        (optional_parameter_declaration
+          (primitive_type)
+          (abstract_reference_declarator)
+          (initializer_list)))))
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (sized_type_specifier)
+        (field_identifier)
+        (bitfield_clause
+          (number_literal))
+        (number_literal))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (compound_literal_expression
+        (qualified_identifier
+          (namespace_identifier)
+          (type_identifier))
+        (initializer_list
+          (parameter_pack_expansion
+            (compound_literal_expression
+              (type_identifier)
+              (initializer_list
+                (identifier))))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (compound_literal_expression
+        (type_identifier)
+        (initializer_list
+          (initializer_list
+            (identifier)))))))
+
+================================================================================
+Windows calling convention name
+================================================================================
+
+int WINAPI entry(HINSTANCE instance);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (ms_call_modifier)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (identifier))))))

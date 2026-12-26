@@ -5040,11 +5040,11 @@
         "required": false,
         "types": [
           {
-            "type": "_declarator",
+            "type": "_abstract_declarator",
             "named": true
           },
           {
-            "type": "abstract_reference_declarator",
+            "type": "_declarator",
             "named": true
           }
         ]
@@ -5055,6 +5055,10 @@
         "types": [
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "initializer_list",
             "named": true
           }
         ]
@@ -8724,6 +8728,10 @@
   },
   {
     "type": "UR\"",
+    "named": false
+  },
+  {
+    "type": "WINAPI",
     "named": false
   },
   {

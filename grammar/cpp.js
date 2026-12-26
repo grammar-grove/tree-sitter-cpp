@@ -246,6 +246,8 @@ export default grammar(C, {
 
     type_qualifier: (_, original) => choice(original, "mutable", "constinit", "consteval"),
 
+    ms_call_modifier: (_, original) => choice(original, "WINAPI"),
+
     type_descriptor: (_, original) => prec.right(original),
 
     attribute: ($, original) => seq(optional(seq("using", field("namespace", $.identifier), ":")), ...original.members),
@@ -531,9 +533,9 @@ export default grammar(C, {
     optional_parameter_declaration: ($) =>
       seq(
         $._declaration_specifiers,
-        field("declarator", optional(choice($._declarator, $.abstract_reference_declarator))),
+        field("declarator", optional(choice($._declarator, $._abstract_declarator))),
         "=",
-        field("default_value", $.expression),
+        field("default_value", choice($.expression, $.initializer_list)),
       ),
 
     variadic_parameter_declaration: ($) =>
@@ -567,11 +569,21 @@ export default grammar(C, {
     initializer_list: ($) =>
       seq(
         "{",
-        optional(commaSep1(seq(repeat($.preproc_call), choice($.initializer_pair, $.expression, $.initializer_list)))),
+        optional(
+          commaSep1(
+            seq(
+              repeat($.preproc_call),
+              choice($.initializer_pair, $.expression, $.initializer_list, $._initializer_list_expansion),
+            ),
+          ),
+        ),
         optional(","),
         repeat($.preproc_call),
         "}",
       ),
+
+    // A braced element may itself be a pack expansion, e.g. `{elem}...`
+    _initializer_list_expansion: ($) => seq($.initializer_list, "..."),
 
     // An initializer under `#if` carries its own comma: after it when it
     // comes before the last unconditional initializer, before it when it
@@ -637,7 +649,11 @@ export default grammar(C, {
               field("declarator", $._field_declarator),
               optional(
                 choice(
-                  $.bitfield_clause,
+                  // C++20: a default member initializer on a bit-field
+                  seq(
+                    $.bitfield_clause,
+                    optional(seq("=", field("default_value", choice($.expression, $.initializer_list)))),
+                  ),
                   field("default_value", $.initializer_list),
                   seq("=", field("default_value", choice($.expression, $.initializer_list))),
                 ),
