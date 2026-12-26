@@ -122,6 +122,8 @@ export default grammar(C, {
     [$._macro_modifier, $._declarator, $.type_specifier],
     [$._macro_modifier, $.type_specifier],
     [$.compound_literal_expression, $._requirement],
+    [$.throw_statement, $.throw_expression],
+    [$.throw_expression],
     [$.template_function, $.template_type],
     [$.template_function, $.template_type, $.expression],
     [$.template_function, $.template_type, $.qualified_identifier],
@@ -248,6 +250,8 @@ export default grammar(C, {
     type_qualifier: (_, original) => choice(original, "mutable", "constinit", "consteval"),
 
     ms_call_modifier: (_, original) => choice(original, "WINAPI"),
+
+    expression: ($, original) => choice(original, $.throw_expression),
 
     type_descriptor: (_, original) => prec.right(original),
 
@@ -1057,6 +1061,10 @@ export default grammar(C, {
     co_yield_statement: ($) => seq("co_yield", $.expression, ";"),
 
     throw_statement: ($) => seq("throw", optional($.expression), ";"),
+
+    // A throw-expression is a primary expression in C++, so it may appear as
+    // the alternative of a conditional, e.g. `cond ? value : throw ...`.
+    throw_expression: ($) => seq("throw", optional($.expression)),
 
     try_statement: ($) => seq("try", field("body", $.compound_statement), repeat1($.catch_clause)),
 

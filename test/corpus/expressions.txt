@@ -546,3 +546,69 @@ if ((err = poll(), err != 0)) retry();
       (call_expression
         (identifier)
         (argument_list)))))
+
+================================================================================
+Throw expressions
+================================================================================
+
+int pick(int v) { return v > 0 ? v : throw std::invalid_argument("v"); }
+auto fail = [] { return false || (throw Error{}, true); };
+void again() { flag ? done() : throw; }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (return_statement
+        (conditional_expression
+          (binary_expression
+            (identifier)
+            (number_literal))
+          (identifier)
+          (throw_expression
+            (call_expression
+              (qualified_identifier
+                (namespace_identifier)
+                (identifier))
+              (argument_list
+                (string_literal
+                  (string_content)))))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier)
+        (compound_statement
+          (return_statement
+            (binary_expression
+              (false)
+              (parenthesized_expression
+                (comma_expression
+                  (throw_expression
+                    (compound_literal_expression
+                      (type_identifier)
+                      (initializer_list)))
+                  (true)))))))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (expression_statement
+        (conditional_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list))
+          (throw_expression))))))
