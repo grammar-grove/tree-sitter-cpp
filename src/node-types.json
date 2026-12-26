@@ -647,6 +647,10 @@
           {
             "type": "_abstract_declarator",
             "named": true
+          },
+          {
+            "type": "new_declarator",
+            "named": true
           }
         ]
       }
@@ -4907,6 +4911,10 @@
         "required": false,
         "types": [
           {
+            "type": "abstract_pointer_declarator",
+            "named": true
+          },
+          {
             "type": "new_declarator",
             "named": true
           }
@@ -4932,6 +4940,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "type_qualifier",
+          "named": true
+        }
+      ]
     }
   },
   {

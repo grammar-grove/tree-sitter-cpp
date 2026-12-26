@@ -106,6 +106,7 @@ export default grammar(C, {
     [$.type_qualifier, $.extension_expression],
 
     // C++
+    [$._string, $.concatenated_string],
     [$._macro_modifier, $._type_declarator, $.type_specifier],
     [$._macro_modifier, $.template_type],
     [$.comma_expression, $.initializer_pair],
@@ -1158,13 +1159,34 @@ export default grammar(C, {
           optional("::"),
           "new",
           field("placement", optional($.argument_list)),
+          repeat($.type_qualifier),
           field("type", $.type_specifier),
-          field("declarator", optional($.new_declarator)),
+          repeat($.type_qualifier),
+          field(
+            "declarator",
+            optional(choice($.new_declarator, alias($._new_pointer_declarator, $.abstract_pointer_declarator))),
+          ),
           field("arguments", optional(choice($.argument_list, $.initializer_list))),
         ),
       ),
 
     new_declarator: ($) => prec.right(seq("[", field("length", $.expression), "]", optional($.new_declarator))),
+
+    // `new T*[n]`: as the standard requires, a `*` after the type of a new-expression extends the type
+    _new_pointer_declarator: ($) =>
+      prec.right(
+        PREC.NEW,
+        seq(
+          "*",
+          repeat($.type_qualifier),
+          optional(
+            field(
+              "declarator",
+              choice($.new_declarator, alias($._new_pointer_declarator, $.abstract_pointer_declarator)),
+            ),
+          ),
+        ),
+      ),
 
     delete_expression: ($) => seq(optional("::"), "delete", optional($._delete_array_brackets), $.expression),
 
@@ -1621,11 +1643,17 @@ export default grammar(C, {
 
     this: (_) => "this",
 
+    // Macros such as PRIu64 stand for string literals, so one may follow the first literal as well as precede it
     concatenated_string: ($) =>
       prec.right(
         seq(
-          choice($.identifier, $.string_literal, $.raw_string_literal),
-          choice($.string_literal, $.raw_string_literal),
+          choice(
+            seq($.identifier, choice($.string_literal, $.raw_string_literal)),
+            seq(
+              choice($.string_literal, $.raw_string_literal),
+              choice($.identifier, $.string_literal, $.raw_string_literal),
+            ),
+          ),
           repeat(choice($.identifier, $.string_literal, $.raw_string_literal)),
         ),
       ),
