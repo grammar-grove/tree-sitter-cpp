@@ -404,3 +404,52 @@ Widget::Widget(Widget &&) = delete;
           (type_identifier)
           (abstract_reference_declarator))))
     (delete_method_clause)))
+
+================================================================================
+Preprocessor conditionals in a field initializer list
+================================================================================
+
+Server::Server()
+    : port_(80),
+#ifdef ENABLE_TLS
+      context_(nullptr),
+#endif
+      running_(false)
+#if defined(TRACE)
+      , trace_(true)
+#endif
+{
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (parameter_list))
+    (field_initializer_list
+      (field_initializer
+        (field_identifier)
+        (argument_list
+          (number_literal)))
+      (preproc_ifdef
+        (identifier)
+        (field_initializer
+          (field_identifier)
+          (argument_list
+            (null))))
+      (field_initializer
+        (field_identifier)
+        (argument_list
+          (false)))
+      (preproc_if
+        (preproc_defined
+          (identifier))
+        (field_initializer
+          (field_identifier)
+          (argument_list
+            (true)))))
+    (compound_statement)))
