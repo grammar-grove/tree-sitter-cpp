@@ -312,7 +312,7 @@ namespace g {}
 #error "too old"
 #endif
 #endif
-class API_EXPORT Service {
+class Service {
 #ifdef TRACE
   int traces_;
 #endif
@@ -352,17 +352,14 @@ class API_EXPORT Service {
           (preproc_call
             (preproc_directive)
             (preproc_arg))))))
-  (function_definition
-    (class_specifier
-      (type_identifier))
-    (identifier)
-    (compound_statement
+  (class_specifier
+    (type_identifier)
+    (field_declaration_list
       (preproc_ifdef
         (identifier)
-        (declaration
+        (field_declaration
           (primitive_type)
-          (identifier)))))
-  (expression_statement))
+          (field_identifier))))))
 
 ================================================================================
 Braced default arguments and bit-field initializers
