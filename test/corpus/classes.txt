@@ -367,3 +367,40 @@ struct Flags {
         (primitive_type)
         (bitfield_clause
           (number_literal))))))
+
+================================================================================
+Out of line defaulted and deleted special members
+================================================================================
+
+Widget::Widget() = default;
+Widget::~Widget() = default;
+Widget::Widget(Widget &&) = delete;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (parameter_list))
+    (default_method_clause))
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (namespace_identifier)
+        (destructor_name
+          (identifier)))
+      (parameter_list))
+    (default_method_clause))
+  (function_definition
+    (function_declarator
+      (qualified_identifier
+        (namespace_identifier)
+        (identifier))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (abstract_reference_declarator))))
+    (delete_method_clause)))

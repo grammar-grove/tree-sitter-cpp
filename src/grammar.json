@@ -15457,12 +15457,20 @@
               "value": "try_statement"
             },
             {
-              "type": "SYMBOL",
-              "name": "default_method_clause"
+              "type": "PREC_DYNAMIC",
+              "value": 1,
+              "content": {
+                "type": "SYMBOL",
+                "name": "default_method_clause"
+              }
             },
             {
-              "type": "SYMBOL",
-              "name": "delete_method_clause"
+              "type": "PREC_DYNAMIC",
+              "value": 1,
+              "content": {
+                "type": "SYMBOL",
+                "name": "delete_method_clause"
+              }
             },
             {
               "type": "SYMBOL",

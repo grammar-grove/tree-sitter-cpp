@@ -678,8 +678,9 @@ export default grammar(C, {
         choice(
           seq(optional($.field_initializer_list), field("body", $.compound_statement)),
           alias($.constructor_try_statement, $.try_statement),
-          $.default_method_clause,
-          $.delete_method_clause,
+          // outweigh reading `A::A() = default;` as an assignment to a call
+          prec.dynamic(1, $.default_method_clause),
+          prec.dynamic(1, $.delete_method_clause),
           $.pure_virtual_clause,
         ),
       ),
