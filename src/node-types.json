@@ -1685,6 +1685,10 @@
         "required": true,
         "types": [
           {
+            "type": "decltype",
+            "named": true
+          },
+          {
             "type": "primitive_type",
             "named": true
           },
@@ -1706,6 +1710,10 @@
           },
           {
             "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "type_requirement",
             "named": true
           },
           {
