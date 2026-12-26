@@ -1035,7 +1035,7 @@ export default grammar(C, {
 
     return_statement: ($, original) => seq(choice(original, seq("return", $.initializer_list, ";"))),
 
-    co_return_statement: ($) => seq("co_return", optional($.expression), ";"),
+    co_return_statement: ($) => seq("co_return", optional(choice($.expression, $.initializer_list)), ";"),
 
     co_yield_statement: ($) => seq("co_yield", $.expression, ";"),
 
