@@ -152,6 +152,7 @@ export default grammar(C, {
     [$.qualified_field_identifier, $.template_method, $.template_type],
     [$.type_specifier, $.template_type, $.template_function, $.expression],
     [$.splice_type_specifier, $.splice_expression],
+    [$.destructor_name],
   ],
 
   inline: ($, original) => original.concat([$._namespace_identifier]),
@@ -1386,7 +1387,7 @@ export default grammar(C, {
     // The compound_statement is added to parse macros taking statements as arguments, e.g. MYFORLOOP(1, 10, i, { foo(i); bar(i); })
     argument_list: ($) => seq("(", commaSep(choice($.expression, $.initializer_list, $.compound_statement)), ")"),
 
-    destructor_name: ($) => prec(1, seq("~", $.identifier)),
+    destructor_name: ($) => prec(1, seq("~", $.identifier, optional($.template_argument_list))),
 
     compound_literal_expression: ($, original) =>
       choice(
@@ -1440,6 +1441,7 @@ export default grammar(C, {
             alias($.dependent_field_identifier, $.dependent_name),
             alias($.qualified_field_identifier, $.qualified_identifier),
             $.template_method,
+            $.destructor_name,
             prec.dynamic(2, $._field_identifier),
           ),
         ),

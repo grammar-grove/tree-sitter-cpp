@@ -20881,6 +20881,18 @@
           {
             "type": "SYMBOL",
             "name": "identifier"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "template_argument_list"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
           }
         ]
       }
@@ -21017,6 +21029,10 @@
               {
                 "type": "SYMBOL",
                 "name": "template_method"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "destructor_name"
               },
               {
                 "type": "PREC_DYNAMIC",
@@ -22027,6 +22043,9 @@
     [
       "splice_type_specifier",
       "splice_expression"
+    ],
+    [
+      "destructor_name"
     ]
   ],
   "precedences": [

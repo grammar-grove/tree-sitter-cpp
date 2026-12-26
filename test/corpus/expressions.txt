@@ -643,3 +643,70 @@ Window w{.title{"main"}, .size{800, 600}, .visible = true};
           (field_designator
             (field_identifier))
           (true))))))
+
+================================================================================
+Explicit destructor calls
+================================================================================
+
+void clear(Slot *slot) {
+  slot->~Slot();
+  slot->value.~Value<int>();
+  slot->Base::~Base();
+  (*slot).~Pair<K, V>();
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (pointer_declarator
+            (identifier)))))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (field_expression
+            (identifier)
+            (destructor_name
+              (identifier)))
+          (argument_list)))
+      (expression_statement
+        (call_expression
+          (field_expression
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (destructor_name
+              (identifier)
+              (template_argument_list
+                (type_descriptor
+                  (primitive_type)))))
+          (argument_list)))
+      (expression_statement
+        (call_expression
+          (field_expression
+            (identifier)
+            (qualified_identifier
+              (namespace_identifier)
+              (destructor_name
+                (identifier))))
+          (argument_list)))
+      (expression_statement
+        (call_expression
+          (field_expression
+            (parenthesized_expression
+              (pointer_expression
+                (identifier)))
+            (destructor_name
+              (identifier)
+              (template_argument_list
+                (type_descriptor
+                  (type_identifier))
+                (type_descriptor
+                  (type_identifier)))))
+          (argument_list))))))
