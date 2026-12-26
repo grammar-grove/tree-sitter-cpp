@@ -1,0 +1,194 @@
+================================================================================
+Consteval if statements
+================================================================================
+
+constexpr int pick(int x) {
+  if consteval {
+    return x;
+  } else {
+    return slow(x);
+  }
+  if !consteval { log(x); }
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (type_qualifier)
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))
+    (compound_statement
+      (if_statement
+        (compound_statement
+          (return_statement
+            (identifier)))
+        (else_clause
+          (compound_statement
+            (return_statement
+              (call_expression
+                (identifier)
+                (argument_list
+                  (identifier)))))))
+      (if_statement
+        (compound_statement
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list
+                (identifier)))))))))
+
+================================================================================
+Contract specifiers
+================================================================================
+
+int divide(int a, int b) pre(b != 0) post(r: r * b <= a);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))
+        (parameter_declaration
+          (primitive_type)
+          (identifier)))
+      (contract_specifier
+        (binary_expression
+          (identifier)
+          (number_literal)))
+      (contract_specifier
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (identifier))))))
+
+================================================================================
+Pack indexing
+================================================================================
+
+template <typename... Ts>
+using Head = Ts...[0];
+auto last = args...[sizeof...(args) - 1];
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_declaration
+    (template_parameter_list
+      (variadic_type_parameter_declaration
+        (type_identifier)))
+    (alias_declaration
+      (type_identifier)
+      (type_descriptor
+        (pack_index_type
+          (identifier)
+          (number_literal)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (pack_index_expression
+        (identifier)
+        (binary_expression
+          (sizeof_expression
+            (identifier))
+          (number_literal))))))
+
+================================================================================
+Deleted with a reason
+================================================================================
+
+void legacy(int) = delete("use modern() instead");
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type))))
+    (delete_method_clause
+      (string_literal
+        (string_content)))))
+
+================================================================================
+Pointer to member through pointers
+================================================================================
+
+int read = obj->*member;
+void (Engine::*start)(int) = &Engine::start;
+int Engine::*rpm;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (binary_expression
+        (identifier)
+        (identifier))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (function_declarator
+        (parenthesized_declarator
+          (qualified_identifier
+            (namespace_identifier)
+            (pointer_type_declarator
+              (type_identifier))))
+        (parameter_list
+          (parameter_declaration
+            (primitive_type))))
+      (pointer_expression
+        (qualified_identifier
+          (namespace_identifier)
+          (identifier)))))
+  (declaration
+    (primitive_type)
+    (qualified_identifier
+      (namespace_identifier)
+      (pointer_type_declarator
+        (type_identifier)))))
+
+================================================================================
+Class instantiation without a declarator
+================================================================================
+
+template class Matrix<double, 4>;
+extern template struct Traits<char>;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_instantiation
+    (template_type
+      (type_identifier)
+      (template_argument_list
+        (type_descriptor
+          (primitive_type))
+        (number_literal))))
+  (template_instantiation
+    (template_type
+      (type_identifier)
+      (template_argument_list
+        (type_descriptor
+          (primitive_type))))))

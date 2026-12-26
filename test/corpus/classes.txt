@@ -158,20 +158,19 @@ Widget::~Widget() {}
           (binary_expression
             (identifier)
             (identifier))))))
-  (declaration
+  (function_definition
     (type_identifier)
-    (init_declarator
-      (reference_declarator
-        (function_declarator
-          (qualified_identifier
-            (namespace_identifier)
-            (operator_name))
-          (parameter_list
-            (parameter_declaration
-              (type_qualifier)
-              (type_identifier)
-              (abstract_reference_declarator)))))
-      (identifier)))
+    (reference_declarator
+      (function_declarator
+        (qualified_identifier
+          (namespace_identifier)
+          (operator_name))
+        (parameter_list
+          (parameter_declaration
+            (type_qualifier)
+            (type_identifier)
+            (abstract_reference_declarator)))))
+    (default_method_clause))
   (function_definition
     (function_declarator
       (qualified_identifier
