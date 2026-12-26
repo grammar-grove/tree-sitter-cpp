@@ -612,3 +612,34 @@ void again() { flag ? done() : throw; }
             (identifier)
             (argument_list))
           (throw_expression))))))
+
+================================================================================
+Designated initializers without equals
+================================================================================
+
+Window w{.title{"main"}, .size{800, 600}, .visible = true};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (type_identifier)
+    (init_declarator
+      (identifier)
+      (initializer_list
+        (initializer_pair
+          (field_designator
+            (field_identifier))
+          (initializer_list
+            (string_literal
+              (string_content))))
+        (initializer_pair
+          (field_designator
+            (field_identifier))
+          (initializer_list
+            (number_literal)
+            (number_literal)))
+        (initializer_pair
+          (field_designator
+            (field_identifier))
+          (true))))))

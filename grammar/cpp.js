@@ -106,6 +106,7 @@ export default grammar(C, {
     [$.type_qualifier, $.extension_expression],
 
     // C++
+    [$.comma_expression, $.initializer_pair],
     [$.comma_expression, $.initializer_list],
     [$._block_item, $.initializer_list],
     [$._macro_modifier, $.type_specifier, $.expression],
@@ -144,7 +145,6 @@ export default grammar(C, {
     [$._binary_fold_operator, $._fold_operator],
     [$._function_declarator_seq],
     [$.type_specifier, $.sized_type_specifier],
-    [$.initializer_pair, $.comma_expression],
     [$.expression_statement, $._for_statement_body],
     [$.init_statement, $._for_statement_body],
     [$.field_expression, $.template_method, $.template_type],
@@ -589,6 +589,19 @@ export default grammar(C, {
 
     // A braced element may itself be a pack expansion, e.g. `{elem}...`
     _initializer_list_expansion: ($) => seq($.initializer_list, "..."),
+
+    // C++20: a designated member may be brace-initialized without `=`, as in `.size{4}`
+    initializer_pair: ($, original) =>
+      choice(
+        original,
+        seq(
+          field(
+            "designator",
+            repeat1(choice($.subscript_designator, $.field_designator, $.subscript_range_designator)),
+          ),
+          field("value", $.initializer_list),
+        ),
+      ),
 
     // An initializer under `#if` carries its own comma: after it when it
     // comes before the last unconditional initializer, before it when it
