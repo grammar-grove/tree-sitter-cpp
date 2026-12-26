@@ -377,6 +377,7 @@ export default grammar(C, {
         seq(
           "enum",
           optional(choice("class", "struct")),
+          repeat($.attribute_declaration),
           choice(
             seq(
               field("name", $._class_name),
@@ -387,6 +388,13 @@ export default grammar(C, {
           ),
           optional($.attribute_specifier),
         ),
+      ),
+
+    enumerator: ($) =>
+      seq(
+        field("name", $.identifier),
+        repeat($.attribute_declaration),
+        optional(seq("=", field("value", $.expression))),
       ),
 
     _enum_base_clause: ($) =>

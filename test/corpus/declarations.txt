@@ -497,3 +497,37 @@ template <class T, class U> struct Split<T U::*> {};
               (namespace_identifier)
               (abstract_pointer_declarator)))))
       (field_declaration_list))))
+
+================================================================================
+Attributes on enums and enumerators
+================================================================================
+
+enum class [[nodiscard]] Status : int {
+  Ok [[maybe_unused]],
+  Old [[deprecated("use Ok")]] = 2,
+};
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (enum_specifier
+    (attribute_declaration
+      (attribute
+        (identifier)))
+    (type_identifier)
+    (primitive_type)
+    (enumerator_list
+      (enumerator
+        (identifier)
+        (attribute_declaration
+          (attribute
+            (identifier))))
+      (enumerator
+        (identifier)
+        (attribute_declaration
+          (attribute
+            (identifier)
+            (argument_list
+              (string_literal
+                (string_content)))))
+        (number_literal)))))
